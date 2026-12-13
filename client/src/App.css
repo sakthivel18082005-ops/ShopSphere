@@ -355,6 +355,7 @@ body {
   }
 }
 
+@media (min-width: 769px) and (max-width: 1024px) {
   .navbar input {
     order: 3;
     width: 100%;

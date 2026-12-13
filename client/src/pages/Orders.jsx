@@ -1,6 +1,7 @@
 
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import API_URL from '../config/api'
 
 function Orders() {
   const navigate = useNavigate()
@@ -12,12 +13,12 @@ function Orders() {
   const [message, setMessage] = useState('')
 
   // Admin logout
-  const handleLogout = () => {
+  const handleLogout = useCallback(() => {
     sessionStorage.removeItem('adminToken')
     sessionStorage.removeItem('adminEmail')
 
     navigate('/admin/login', { replace: true })
-  }
+  }, [navigate])
 
   // Fetch all orders
   useEffect(() => {
@@ -31,7 +32,7 @@ function Orders() {
         }
 
         const response = await fetch(
-          'http://10.60.148.34:5000/api/orders',
+          `${API_URL}/api/orders`,
           {
             headers: {
               Authorization: `Bearer ${token}`
@@ -59,7 +60,7 @@ function Orders() {
     }
 
     fetchOrders()
-  }, [])
+  }, [handleLogout])
 
   // Update order status
   const handleStatusChange = async (orderId, status) => {
@@ -76,7 +77,7 @@ function Orders() {
       }
 
       const response = await fetch(
-        `http://10.60.148.34:5000/api/orders/${orderId}/status`,
+        `${API_URL}/api/orders/${orderId}/status`,
         {
           method: 'PUT',
           headers: {
@@ -169,7 +170,7 @@ function Orders() {
 
               {order.items.map((item) => (
                 <p key={item._id}>
-                  {item.name} × {item.quantity} — ₹
+                  {item.name} {' × '} {item.quantity} {' — ₹'}
                   {item.price * item.quantity}
                 </p>
               ))}

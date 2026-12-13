@@ -1,6 +1,7 @@
 
 import { useEffect, useState } from 'react'
 import './App.css'
+import API_URL from './config/api'
 
 import {
   BrowserRouter,
@@ -52,7 +53,7 @@ function App() {
     const fetchProducts = async () => {
       try {
         const response = await fetch(
-          'http://10.60.148.34:5000/api/products'
+          `${API_URL}/api/products`
         )
 
         if (!response.ok) {

@@ -1,6 +1,7 @@
 
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import API_URL from '../config/api'
 
 function ForgotPassword() {
   const [email, setEmail] = useState('')
@@ -17,7 +18,7 @@ function ForgotPassword() {
 
     try {
       const response = await fetch(
-        'http://10.60.148.34:5000/api/admin/forgot-password',
+        `${API_URL}/api/admin/forgot-password`,
         {
           method: 'POST',
           headers: {

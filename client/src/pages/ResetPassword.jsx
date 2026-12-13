@@ -1,6 +1,7 @@
 
 import { useState } from 'react'
 import { Link, useParams, useNavigate } from 'react-router-dom'
+import API_URL from '../config/api'
 
 function ResetPassword() {
   const { token } = useParams()
@@ -32,7 +33,7 @@ function ResetPassword() {
 
     try {
       const response = await fetch(
-        `http://10.60.148.34:5000/api/admin/reset-password/${token}`,
+        `${API_URL}/api/admin/reset-password/${token}`,
         {
           method: 'POST',
           headers: {

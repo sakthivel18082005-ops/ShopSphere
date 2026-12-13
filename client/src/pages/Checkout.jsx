@@ -1,6 +1,7 @@
 
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import API_URL from '../config/api'
 
 function Checkout({ cart, cartTotal, clearCart }) {
   const [customer, setCustomer] = useState({
@@ -31,7 +32,7 @@ function Checkout({ cart, cartTotal, clearCart }) {
 
     try {
       const response = await fetch(
-        'http://10.60.148.34:5000/api/orders',
+        `${API_URL}/api/orders`,
         {
           method: 'POST',
           headers: {
@@ -93,7 +94,7 @@ function Checkout({ cart, cartTotal, clearCart }) {
 
   return (
     <section className="checkout-page">
-      <Link to="/">← Continue Shopping</Link>
+      <Link to="/">← Back to Home</Link>
 
       <h2>Checkout</h2>
 

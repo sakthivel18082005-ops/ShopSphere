@@ -1,6 +1,7 @@
 
 import { useEffect, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
+import API_URL from '../config/api'
 
 function ProductDetails({ addToCart }) {
   const { id } = useParams()
@@ -16,7 +17,7 @@ function ProductDetails({ addToCart }) {
         setError('')
 
         const response = await fetch(
-          `http://10.60.148.34:5000/api/products/${id}`
+          `${API_URL}/api/products/${id}`
         )
 
         const data = await response.json()
@@ -45,7 +46,7 @@ function ProductDetails({ addToCart }) {
   return (
     <section className="product-details-page">
 
-      <Link to="/">← Back to Products</Link>
+      <Link to="/">← Back to Home</Link>
 
       {product.image && (
         <img
