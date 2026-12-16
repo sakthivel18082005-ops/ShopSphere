@@ -3,7 +3,7 @@ const Admin = require("../models/Admin");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const crypto = require("crypto");
-const nodemailer = require("nodemailer");
+const { Resend } = require("resend");
 
 // ========================================
 // ADMIN LOGIN WITH ACCOUNT LOCKOUT
@@ -56,7 +56,6 @@ const adminLogin = async (req, res) => {
             admin.failedLoginAttempts =
                 (admin.failedLoginAttempts || 0) + 1;
 
-            // Temporary debugging message
             console.log(
                 "Failed attempts:",
                 admin.failedLoginAttempts
@@ -126,7 +125,7 @@ const adminLogin = async (req, res) => {
 };
 
 // ========================================
-// FORGOT PASSWORD
+// FORGOT PASSWORD WITH RESEND
 // ========================================
 const forgotPassword = async (req, res) => {
     try {
@@ -154,11 +153,12 @@ const forgotPassword = async (req, res) => {
         }
 
         if (
-            !process.env.MAIL_USER ||
-            !process.env.MAIL_APP_PASSWORD ||
+            !process.env.RESEND_API_KEY ||
             !process.env.FRONTEND_URL
         ) {
-            throw new Error("Email configuration is incomplete.");
+            throw new Error(
+                "Resend email configuration is incomplete."
+            );
         }
 
         const resetToken = crypto.randomBytes(32).toString("hex");
@@ -173,21 +173,15 @@ const forgotPassword = async (req, res) => {
 
         await admin.save();
 
-        const transporter = nodemailer.createTransport({
-            service: "gmail",
-            auth: {
-                user: process.env.MAIL_USER,
-                pass: process.env.MAIL_APP_PASSWORD
-            }
-        });
-
         const resetLink =
             `${process.env.FRONTEND_URL}/admin/reset-password/${resetToken}`;
 
+        const resend = new Resend(process.env.RESEND_API_KEY);
+
         try {
-            await transporter.sendMail({
-                from: `"ShopSphere Admin" <${process.env.MAIL_USER}>`,
-                to: admin.email,
+            const { data, error } = await resend.emails.send({
+                from: "ShopSphere <onboarding@resend.dev>",
+                to: [admin.email],
                 subject: "ShopSphere Password Reset",
                 text: `You requested a password reset.
 
@@ -198,10 +192,21 @@ This link expires in 15 minutes.
 
 If you did not request this, please ignore this email.`
             });
+
+            if (error) {
+                throw new Error(error.message);
+            }
+
+            console.log(
+                "Password reset email sent:",
+                data?.id
+            );
+
         } catch (emailError) {
             admin.resetTokenHash = undefined;
             admin.resetTokenExpires = undefined;
             await admin.save();
+
             throw emailError;
         }
 
