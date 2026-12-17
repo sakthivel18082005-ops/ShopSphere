@@ -71,7 +71,7 @@ const createOrder = async (req, res) => {
                         $inc: { stock: -item.quantity }
                     },
                     {
-                        new: true,
+                       returnDocument: "after",
                         session
                     }
                 );
@@ -202,7 +202,7 @@ const updateOrderStatus = async (req, res) => {
             id,
             { status },
             {
-                new: true,
+                returnDocument: "after",
                 runValidators: true
             }
         );

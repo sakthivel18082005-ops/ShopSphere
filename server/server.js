@@ -10,6 +10,8 @@ const productRoutes = require("./routes/productRoutes");
 const orderRoutes = require("./routes/orderRoutes");
 const adminRoutes = require("./routes/adminRoutes");
 const app = express();
+// Trust Render reverse proxy
+app.set("trust proxy", 1);
 // Security middleware
 app.use(helmet());
 // Rate limiting
